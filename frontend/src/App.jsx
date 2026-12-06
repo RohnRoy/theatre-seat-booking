@@ -11,7 +11,11 @@ import {
 } from 'react-router-dom'
 import { getTheatres } from './api/theatres'
 import { getShows, getShow } from './api/shows'
-import { createBooking } from './api/bookings'
+import {
+  createBooking,
+  getBookingsByPhone,
+  cancelBooking,
+} from './api/bookings'
 import './App.css'
 
 function AppLayout() {
@@ -37,6 +41,7 @@ function AppLayout() {
           <Route path="/theatres/:theatreId/shows" element={<ShowsPage />} />
           <Route path="/shows/:showId/seats" element={<SeatSelectionPage />} />
           <Route path="/booking-details" element={<BookingDetailsPage />} />
+          <Route path="/my-bookings" element={<MyBookingsPage />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
@@ -590,6 +595,223 @@ function BookingDetailsPage() {
     </section>
   )
 }
+
+function MyBookingsPage() {
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [searchedPhone, setSearchedPhone] = useState('')
+  const [bookings, setBookings] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmCancelCode, setConfirmCancelCode] = useState('')
+  const [cancelingCode, setCancelingCode] = useState('')
+
+  function formatShowDate(dateString) {
+    if (!dateString) return 'Date unavailable'
+
+    return new Date(dateString).toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  }
+
+  async function handleSearch(event) {
+    event.preventDefault()
+
+    const phone = phoneNumber.trim()
+
+    if (!phone) {
+      setError('Please enter your phone number.')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    setBookings([])
+    setSearchedPhone(phone)
+    setSearched(true)
+    setConfirmCancelCode('')
+
+    try {
+      const data = await getBookingsByPhone(phone)
+      setBookings(data)
+    } catch (err) {
+      setError(err.message || 'Unable to retrieve bookings.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleCancel(bookingCode) {
+    setCancelingCode(bookingCode)
+    setError('')
+
+    try {
+      await cancelBooking(bookingCode, searchedPhone)
+
+      const updatedBookings = await getBookingsByPhone(searchedPhone)
+      setBookings(updatedBookings)
+      setConfirmCancelCode('')
+    } catch (err) {
+      setError(err.message || 'Unable to cancel this booking.')
+    } finally {
+      setCancelingCode('')
+    }
+  }
+
+  function getBookingDetails(booking) {
+    const show = booking.show || {}
+
+    return {
+      movieTitle: show.movie_title || booking.movie_title || 'Movie',
+      startsAt: show.starts_at || booking.show_starts_at,
+      theatreName: show.theatre_name || booking.theatre_name || '',
+      theatreLocation: show.theatre_location || booking.theatre_location || '',
+      seats: booking.seats || [],
+    }
+  }
+
+  return (
+    <section>
+      <div className="page-heading">
+        <h1>My Bookings</h1>
+        <p>Enter the phone number used when making your booking.</p>
+      </div>
+
+      <form className="booking-search-form" onSubmit={handleSearch}>
+        <label htmlFor="booking-phone">Phone number</label>
+
+        <div className="booking-search-controls">
+          <input
+            id="booking-phone"
+            type="tel"
+            value={phoneNumber}
+            onChange={(event) => setPhoneNumber(event.target.value)}
+            maxLength={20}
+            required
+            placeholder="Enter your phone number"
+          />
+
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={loading}
+          >
+            {loading ? 'Searching...' : 'Find bookings'}
+          </button>
+        </div>
+      </form>
+
+      {error && (
+        <p className="message error-message">{error}</p>
+      )}
+
+      {loading && (
+        <p className="message">Loading bookings...</p>
+      )}
+
+      {!loading && searched && !error && bookings.length === 0 && (
+        <p className="message">
+          No bookings found for this phone number.
+        </p>
+      )}
+
+      {!loading && bookings.length > 0 && (
+        <div className="my-bookings-list">
+          {bookings.map((booking) => {
+            const details = getBookingDetails(booking)
+            const isConfirmed = booking.status === 'CONFIRMED'
+
+            return (
+              <article
+                className="my-booking-card"
+                key={booking.booking_code}
+              >
+                <div className="my-booking-header">
+                  <h2>{details.movieTitle}</h2>
+
+                  <span
+                    className={`booking-status ${
+                      isConfirmed ? 'status-confirmed' : 'status-cancelled'
+                    }`}
+                  >
+                    {booking.status}
+                  </span>
+                </div>
+
+                <p>
+                  <strong>Theatre:</strong> {details.theatreName}
+                </p>
+
+                {details.theatreLocation && (
+                  <p>
+                    <strong>Location:</strong> {details.theatreLocation}
+                  </p>
+                )}
+
+                <p>
+                  <strong>Show:</strong> {formatShowDate(details.startsAt)}
+                </p>
+
+                <p>
+                  <strong>Seats:</strong>{' '}
+                  {details.seats.map((seat) =>
+                    `${seat.row_label}${seat.seat_number}`
+                  ).join(', ')}
+                </p>
+
+                <p className="booking-code">
+                  <strong>Booking code:</strong> {booking.booking_code}
+                </p>
+
+                {isConfirmed && (
+                  <div className="cancel-booking-actions">
+                    {confirmCancelCode === booking.booking_code ? (
+                      <div className="cancel-confirmation">
+                        <p>Are you sure you want to cancel this booking?</p>
+
+                        <button
+                          type="button"
+                          className="cancel-button"
+                          disabled={cancelingCode === booking.booking_code}
+                          onClick={() => handleCancel(booking.booking_code)}
+                        >
+                          {cancelingCode === booking.booking_code
+                            ? 'Cancelling...'
+                            : 'Yes, cancel booking'}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          disabled={cancelingCode === booking.booking_code}
+                          onClick={() => setConfirmCancelCode('')}
+                        >
+                          Keep booking
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="cancel-button"
+                        onClick={() =>
+                          setConfirmCancelCode(booking.booking_code)
+                        }
+                      >
+                        Cancel booking
+                      </button>
+                    )}
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
 
 function App() {
   return (

@@ -455,3 +455,144 @@
     grid-template-columns: 1fr;
   }
 }
+
+.booking-search-form {
+  max-width: 520px;
+  margin-bottom: 28px;
+}
+
+.booking-search-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.booking-search-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.booking-search-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.my-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.my-booking-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+.my-booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.my-booking-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.booking-status {
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-confirmed {
+  background: #e5f3e9;
+  color: #246b38;
+}
+
+.status-cancelled {
+  background: #f5e7e7;
+  color: #9b3333;
+}
+
+.my-booking-card > p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.booking-code {
+  overflow-wrap: anywhere;
+}
+
+.cancel-booking-actions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.cancel-button {
+  padding: 9px 14px;
+  border: 1px solid #b83c3c;
+  border-radius: 5px;
+  background: #fff;
+  color: #a52f2f;
+  font-size: 13px;
+}
+
+.cancel-button:hover {
+  background: #fbf1f1;
+}
+
+.cancel-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cancel-confirmation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cancel-confirmation p {
+  width: 100%;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.secondary-button {
+  padding: 9px 14px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .booking-search-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .booking-search-controls .primary-button {
+    align-self: flex-start;
+  }
+
+  .my-booking-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

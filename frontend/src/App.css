@@ -1,184 +1,371 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+.app {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
 }
 
-#next-steps {
+.container {
+  width: min(100% - 40px, 1080px);
+  margin: 0 auto;
+}
+
+.header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.header-content {
+  min-height: 64px;
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.brand {
+  font-size: 18px;
+  font-weight: 700;
 }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.header nav {
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+}
 
-  .logo {
-    height: 18px;
+.header nav a {
+  color: #555555;
+}
+
+.header nav a:hover {
+  color: #111111;
+}
+
+.main-content {
+  flex: 1;
+  padding-top: 40px;
+  padding-bottom: 60px;
+}
+
+.main-content h1 {
+  margin: 0 0 24px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.footer {
+  padding: 20px 0;
+  border-top: 1px solid #e5e5e5;
+  background: #ffffff;
+  color: #777777;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: min(100% - 28px, 1080px);
   }
 
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
+  .header-content {
+    min-height: 58px;
+  }
+
+  .header nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .main-content {
+    padding-top: 28px;
+  }
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin-bottom: 8px;
+}
+
+.page-heading p {
+  color: #666666;
+  font-size: 14px;
+}
+
+.theatre-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.theatre-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+.theatre-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.theatre-location {
+  margin-bottom: 14px;
+  color: #666666;
+  font-size: 14px;
+}
+
+.seat-count {
+  color: #555555;
+  font-size: 13px;
+}
+
+.message {
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #b42318;
+  border-color: #f0c5c2;
+}
+
+@media (max-width: 650px) {
+  .theatre-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theatre-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.theatre-card:hover {
+  border-color: #999999;
+}
+
+.card-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: #2457a6;
+  font-size: 13px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #2457a6;
+  font-size: 14px;
+}
+
+.show-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.show-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+.show-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.show-date {
+  margin-bottom: 10px;
+  color: #555555;
+  font-size: 14px;
+}
+
+.show-card-link {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.show-card-link:hover {
+  border-color: #999;
+}
+
+.seat-selection {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+.screen-label {
+  width: 80%;
+  margin: 0 auto 36px;
+  padding: 10px;
+  border-bottom: 4px solid #bdbdbd;
+  border-radius: 50% 50% 0 0;
+  color: #777;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+  color: #555;
+  font-size: 13px;
+}
+
+.seat-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seat-dot {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border: 1px solid #aaa;
+  border-radius: 3px;
+}
+
+.available-dot {
+  background: #fff;
+}
+
+.selected-dot {
+  background: #2457a6;
+  border-color: #2457a6;
+}
+
+.booked-dot {
+  background: #d6d6d6;
+  border-color: #d6d6d6;
+}
+
+.held-dot {
+  background: #f2d9a0;
+  border-color: #e3c47e;
+}
+
+.seat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-x: auto;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.row-label {
+  width: 18px;
+  color: #666;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seat-button {
+  width: 42px;
+  height: 38px;
+  border: 1px solid #aeb8c5;
+  border-radius: 6px 6px 3px 3px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+}
+
+.seat-button:not(:disabled):hover {
+  border-color: #2457a6;
+}
+
+.seat-button.seat-selected {
+  border-color: #2457a6;
+  background: #2457a6;
+  color: #fff;
+}
+
+.seat-button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.seat-button.seat-booked {
+  border-color: #d6d6d6;
+  background: #d6d6d6;
+  color: #777;
+}
+
+.seat-button.seat-held {
+  border-color: #e3c47e;
+  background: #f2d9a0;
+  color: #6b541f;
+}
+
+.selection-summary {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.selection-summary p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.primary-button {
+  margin-top: 14px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 5px;
+  background: #2457a6;
+  color: #fff;
+  font-size: 14px;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 480px) {
+  .seat-selection {
+    padding: 16px 10px;
+  }
+
+  .seat-row {
     gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
   }
 
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+  .seat-button {
+    width: 36px;
+    height: 34px;
   }
 }

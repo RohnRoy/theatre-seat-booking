@@ -609,7 +609,13 @@ function MyBookingsPage() {
   function formatShowDate(dateString) {
     if (!dateString) return 'Date unavailable'
 
-    return new Date(dateString).toLocaleString('en-IN', {
+    const date = new Date(dateString)
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Date unavailable'
+    }
+
+    return date.toLocaleString('en-IN', {
       dateStyle: 'medium',
       timeStyle: 'short',
     })
@@ -664,9 +670,15 @@ function MyBookingsPage() {
 
     return {
       movieTitle: show.movie_title || booking.movie_title || 'Movie',
-      startsAt: show.starts_at || booking.show_starts_at,
+      startsAt:
+        show.starts_at ||
+        booking.starts_at ||
+        booking.show_starts_at,
       theatreName: show.theatre_name || booking.theatre_name || '',
-      theatreLocation: show.theatre_location || booking.theatre_location || '',
+      theatreLocation:
+        show.theatre_location ||
+        booking.theatre_location ||
+        '',
       seats: booking.seats || [],
     }
   }

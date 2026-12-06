@@ -1,5 +1,35 @@
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+
+function getErrorMessage(data) {
+  if (!data) {
+    return 'Something went wrong. Please try again.'
+  }
+
+  if (typeof data.detail === 'string') {
+    return data.detail
+  }
+
+  if (Array.isArray(data.non_field_errors)) {
+    return data.non_field_errors.join(', ')
+  }
+
+  const messages = Object.entries(data)
+    .flatMap(([field, errors]) => {
+      if (field === 'detail') return []
+
+      const errorList = Array.isArray(errors) ? errors : [errors]
+
+      return errorList
+        .filter(error => typeof error === 'string')
+        .map(error => `${field}: ${error}`)
+    })
+
+  return messages.length
+    ? messages.join(' ')
+    : 'Something went wrong. Please try again.'
+}
 
 async function apiRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -13,14 +43,7 @@ async function apiRequest(endpoint, options = {}) {
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    const message =
-      data?.detail ||
-      data?.non_field_errors?.[0] ||
-      'Something went wrong. Please try again.'
-
-    throw new Error(
-      Array.isArray(message) ? message.join(', ') : message
-    )
+    throw new Error(getErrorMessage(data))
   }
 
   return data

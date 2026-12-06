@@ -6,10 +6,12 @@ import {
   Navigate,
   Route,
   Routes,
+  useNavigate,
   useParams,
 } from 'react-router-dom'
 import { getTheatres } from './api/theatres'
 import { getShows, getShow } from './api/shows'
+import { createBooking } from './api/bookings'
 import './App.css'
 
 function AppLayout() {
@@ -34,6 +36,7 @@ function AppLayout() {
           <Route path="/theatres" element={<TheatresPage />} />
           <Route path="/theatres/:theatreId/shows" element={<ShowsPage />} />
           <Route path="/shows/:showId/seats" element={<SeatSelectionPage />} />
+          <Route path="/booking-details" element={<BookingDetailsPage />} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
@@ -214,6 +217,7 @@ function ShowsPage() {
 
 function SeatSelectionPage() {
   const { showId } = useParams()
+  const navigate = useNavigate()
   const [show, setShow] = useState(null)
   const [selectedSeats, setSelectedSeats] = useState([])
   const [loading, setLoading] = useState(true)
@@ -265,6 +269,18 @@ function SeatSelectionPage() {
   const rows = show
     ? Object.groupBy(show.seats, (seat) => seat.row_label)
     : {}
+
+  function continueToBooking() {
+    sessionStorage.setItem(
+      'pendingBooking',
+      JSON.stringify({
+        show_id: show.id,
+        seat_ids: selectedSeats,
+      })
+    )
+
+    navigate('/booking-details')
+  }
 
   return (
     <section>
@@ -343,16 +359,7 @@ function SeatSelectionPage() {
                 type="button"
                 className="primary-button"
                 disabled={selectedSeats.length === 0}
-                onClick={() => {
-                  sessionStorage.setItem(
-                    'pendingBooking',
-                    JSON.stringify({
-                      show_id: show.id,
-                      seat_ids: selectedSeats,
-                    })
-                  )
-                  window.location.href = `/booking-details`
-                }}
+                onClick={continueToBooking}
               >
                 Continue
               </button>
@@ -360,6 +367,226 @@ function SeatSelectionPage() {
           </div>
         </>
       )}
+    </section>
+  )
+}
+
+function BookingDetailsPage() {
+  const navigate = useNavigate()
+  const [pendingBooking, setPendingBooking] = useState(null)
+  const [show, setShow] = useState(null)
+  const [customerName, setCustomerName] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [booking, setBooking] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadBookingDetails() {
+      try {
+        const storedBooking = sessionStorage.getItem('pendingBooking')
+
+        if (!storedBooking) {
+          navigate('/theatres', { replace: true })
+          return
+        }
+
+        const parsedBooking = JSON.parse(storedBooking)
+
+        if (
+          !parsedBooking.show_id ||
+          !Array.isArray(parsedBooking.seat_ids) ||
+          parsedBooking.seat_ids.length === 0
+        ) {
+          sessionStorage.removeItem('pendingBooking')
+          navigate('/theatres', { replace: true })
+          return
+        }
+
+        const showData = await getShow(parsedBooking.show_id)
+
+        if (active) {
+          setPendingBooking(parsedBooking)
+          setShow(showData)
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Unable to load booking details.')
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadBookingDetails()
+
+    return () => {
+      active = false
+    }
+  }, [navigate])
+
+  function formatShowDate(dateString) {
+    return new Date(dateString).toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+
+    if (!customerName.trim() || !phoneNumber.trim()) {
+      setError('Please enter your name and phone number.')
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      const result = await createBooking({
+        show_id: pendingBooking.show_id,
+        seat_ids: pendingBooking.seat_ids,
+        customer_name: customerName.trim(),
+        phone_number: phoneNumber.trim(),
+      })
+
+      setBooking(result)
+      sessionStorage.removeItem('pendingBooking')
+    } catch (err) {
+      setError(err.message || 'Unable to complete your booking.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const selectedSeats = show && pendingBooking
+    ? show.seats.filter((seat) =>
+        pendingBooking.seat_ids.includes(seat.seat_id)
+      )
+    : []
+
+  if (loading) {
+    return <p className="message">Loading booking details...</p>
+  }
+
+  if (booking) {
+    return (
+      <section className="booking-result">
+        <div className="page-heading">
+          <h1>Booking confirmed</h1>
+          <p>Your seats have been booked successfully.</p>
+        </div>
+
+        <div className="booking-confirmation">
+          <p className="confirmation-label">Booking code</p>
+          <h2>{booking.booking_code}</h2>
+          <p>Movie: {show.movie_title}</p>
+          <p>Theatre: {show.theatre.name}</p>
+          <p>Seats: {selectedSeats.map(
+            (seat) => `${seat.row_label}${seat.seat_number}`
+          ).join(', ')}</p>
+          <p>Name: {customerName}</p>
+          <p>Phone: {phoneNumber}</p>
+
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => navigate('/theatres')}
+          >
+            Back to theatres
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  if (!show || !pendingBooking) {
+    return (
+      <section>
+        <p className="message error-message">
+          {error || 'Booking details could not be loaded.'}
+        </p>
+        <Link to="/theatres" className="back-link">
+          Back to theatres
+        </Link>
+      </section>
+    )
+  }
+
+  return (
+    <section>
+      <Link
+        to={`/shows/${show.id}/seats`}
+        className="back-link"
+      >
+        ← Back to seat selection
+      </Link>
+
+      <div className="page-heading">
+        <h1>Complete your booking</h1>
+        <p>Review your seats and enter your contact details.</p>
+      </div>
+
+      <div className="booking-form-layout">
+        <div className="booking-review">
+          <h2>Booking summary</h2>
+          <p><strong>Movie:</strong> {show.movie_title}</p>
+          <p><strong>Theatre:</strong> {show.theatre.name}</p>
+          <p><strong>Location:</strong> {show.theatre.location}</p>
+          <p><strong>Date:</strong> {formatShowDate(show.starts_at)}</p>
+          <p>
+            <strong>Seats:</strong>{' '}
+            {selectedSeats.map(
+              (seat) => `${seat.row_label}${seat.seat_number}`
+            ).join(', ')}
+          </p>
+          <p><strong>Total seats:</strong> {selectedSeats.length}</p>
+        </div>
+
+        <form className="booking-form" onSubmit={handleSubmit}>
+          <h2>Customer details</h2>
+
+          <label htmlFor="customer-name">Full name</label>
+          <input
+            id="customer-name"
+            type="text"
+            value={customerName}
+            onChange={(event) => setCustomerName(event.target.value)}
+            maxLength={150}
+            required
+            placeholder="Enter your full name"
+          />
+
+          <label htmlFor="phone-number">Phone number</label>
+          <input
+            id="phone-number"
+            type="tel"
+            value={phoneNumber}
+            onChange={(event) => setPhoneNumber(event.target.value)}
+            maxLength={20}
+            required
+            placeholder="Enter your phone number"
+          />
+
+          {error && (
+            <p className="message error-message">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={submitting}
+          >
+            {submitting ? 'Confirming booking...' : 'Confirm booking'}
+          </button>
+        </form>
+      </div>
     </section>
   )
 }
